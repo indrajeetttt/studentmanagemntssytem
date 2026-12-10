@@ -23,7 +23,7 @@ Install Node.js 20.19+ and npm. Git is needed for GitHub deployment. No database
 ```text
 database/                 Reference SQL schema
 docs/API_ENDPOINTS.md     Proposed REST API contract
-src/api/                  API client, configuration, mock store and data service
+src/api/                  API client, auth/data services, configuration and browser stores
 src/components/            Shared UI components
 src/data/modules.js       Module metadata and seed records
 src/pages/                 Dashboard and record management views
@@ -66,9 +66,13 @@ Set `VITE_ENABLE_SEED_DATA=true` (the default) to load the sample records and pe
 
 Set `VITE_ENABLE_SEED_DATA=false` to fetch records from the configured API. Backend mode starts with empty state and does not show seed records. A missing or unreachable backend displays an error. Restart Vite after changing environment files.
 
+## 8a. Create and use a demo account
+
+In seed mode, open **Register**, enter your own name, email, and password, then confirm the password. The app creates the account in this browser and rejects duplicate email addresses. Return to **Login** and use the same email and password. Successful login opens the dashboard; the demo session survives a refresh and **Sign out** clears it. There are no preset credentials. Use a password you do not use elsewhere. Demo accounts and sessions are browser-local and can be removed by clearing this site's local storage. Passwords are stored as salted PBKDF2 hashes, but local browser storage is user-controlled and is not suitable for production authentication.
+
 ## 9. Configure a future backend
 
-Set `VITE_API_BASE_URL` to the backend's API root, then set seed mode to false. The backend must allow the frontend origin through CORS and implement collection GET/POST and item PUT/DELETE routes matching `src/data/modules.js` and `docs/API_ENDPOINTS.md`. Collection GET responses may be an array or `{ "data": [...] }`; writes may return `{ "data": ... }`. The API client supports JSON, FormData, bearer tokens supplied by future callers, timeout errors, and 401 session expiry. Do not store long-lived privileged credentials in the browser.
+Set `VITE_API_BASE_URL` to the backend's API root, then set seed mode to false. The backend must allow the frontend origin through credentialed CORS and implement collection GET/POST and item PUT/DELETE routes matching `src/data/modules.js` and `docs/API_ENDPOINTS.md`. It must also implement `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, and `POST /auth/logout`. Login should issue an HttpOnly, Secure, appropriately SameSite session cookie; frontend requests include credentials. The frontend does not store backend passwords or tokens. Collection GET responses may be an array or `{ "data": [...] }`; writes may return `{ "data": ... }`. No backend mode request falls back to demo accounts.
 
 ## 10. Production build
 
@@ -154,7 +158,7 @@ Vercel automatically builds and deploys pushes to the configured production bran
 
 ## 23. Future backend integration
 
-Implement the documented collection and item routes, configure CORS, deploy the backend, and update `VITE_ENABLE_SEED_DATA=false` plus `VITE_API_BASE_URL` in Vercel. Align authentication and response shapes with the API contract. The current demo has no login screen or server-side authorization; enforce authorization on the backend.
+Implement the documented collection and item routes, configure credentialed CORS, deploy the backend, and update `VITE_ENABLE_SEED_DATA=false` plus `VITE_API_BASE_URL` in Vercel. Implement the four authentication routes in `docs/API_ENDPOINTS.md` and issue/revoke an HttpOnly session cookie. Backend mode will not use demo accounts. Enforce authorization on every protected backend route.
 
 ## 24. Rollback
 

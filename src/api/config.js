@@ -7,6 +7,13 @@ export const API_CONFIG = {
 
 export const API_MODE = API_CONFIG.useSeedData ? 'seed' : 'backend'
 
+export const AUTH_ENDPOINTS = {
+  register: '/auth/register',
+  login: '/auth/login',
+  session: '/auth/me',
+  logout: '/auth/logout'
+}
+
 export const ENDPOINTS = {
   departments:'/departments', students:'/students', faculty:'/faculty', courses:'/courses',
   subjects:'/subjects', classrooms:'/classrooms', enrollments:'/enrollments', fees:'/fees',

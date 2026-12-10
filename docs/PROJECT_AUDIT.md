@@ -16,9 +16,10 @@
 - The old `VITE_USE_MOCK_API` setting did not switch data sources. A centralized seed toggle, request client, and service layer now choose seed or API mode.
 - Backend mode now requests data and starts empty, avoiding fake seed records when disabled. API and network failures are surfaced in the UI.
 - Added loading feedback, retry action, session-expiry message mapping, keyboard focus styles, and a 404 view for unknown hash routes.
+- Added separate demo and backend authentication services, persistent demo accounts/sessions, credentialed backend auth endpoints, and service-level auth tests.
 - Vite's default SPA behavior is sufficient; no `vercel.json` was added.
 - `.gitignore` already excludes `.env`, `node_modules`, and `dist`.
 
 ## Known limits
 
-No backend, credentials, automated tests, or browser automation are supplied. The frontend has no authentication interface, role-based access, or actual authorization. The backend must implement the documented endpoint contract and CORS policy. No runtime route test has been performed.
+No backend or credentials are supplied. Demo authentication is browser-local and not production security. Backend mode requires the documented auth endpoints, a secure session cookie, and credentialed CORS. Service-level demo registration, login, refresh restore, logout, duplicate email and password checks have automated coverage; full browser interaction and responsive visual checks are not available in this environment. The UI does not provide role-based access or actual authorization.

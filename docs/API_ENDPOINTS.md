@@ -54,3 +54,16 @@ Base URL (future): `http://localhost:5000/api`
 ## Frontend field mapping
 
 The form fields in `src/data/modules.js` are based on the supplied SQL column names. Foreign-key fields currently accept IDs as text/number inputs in the mock UI. In a later integration phase, they can be replaced with dropdowns populated from related records.
+
+## Authentication contract
+
+Backend mode calls these endpoints only; it never checks or creates demo accounts:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/auth/register` | Create an account with `{ "name", "email", "password" }` |
+| `POST` | `/auth/login` | Verify `{ "email", "password" }`, issue a session cookie, and return the user |
+| `GET` | `/auth/me` | Restore the current session and return the user |
+| `POST` | `/auth/logout` | Invalidate the session and clear its cookie |
+
+Successful user responses should use `{ "data": { "user": { "name", "email" } } }`. Use an HttpOnly, Secure cookie in production; configure CORS to allow the exact frontend origin and credentials. Never return a password or password hash. Demo-mode accounts are held separately in this browser and are not a substitute for server authentication.
