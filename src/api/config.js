@@ -1,8 +1,11 @@
-// API contract only: no server is started or called in this frontend-only assignment.
+// Browser-safe configuration. Never put private credentials in VITE_ variables.
 export const API_CONFIG = {
-  mode: import.meta.env.VITE_USE_MOCK_API === 'false' ? 'future-live' : 'mock',
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+  useSeedData: import.meta.env.VITE_ENABLE_SEED_DATA !== 'false',
+  baseUrl: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, ''),
+  timeoutMs: Number(import.meta.env.VITE_API_TIMEOUT_MS || 10000)
 }
+
+export const API_MODE = API_CONFIG.useSeedData ? 'seed' : 'backend'
 
 export const ENDPOINTS = {
   departments:'/departments', students:'/students', faculty:'/faculty', courses:'/courses',

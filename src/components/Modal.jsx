@@ -6,7 +6,7 @@ export default function Modal({title,fields,record,onClose,onSave}) {
   return <div className="modal-overlay" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
     <section className="modal-card"><header className="modal-head"><div><span className="kicker">RECORD MANAGEMENT</span><h2>{record?'Edit':'Add'} {title}</h2></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></header>
       <form onSubmit={e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(e.currentTarget).entries()))}}>
-        <div className="form-grid">{fields.map(([key,label,type,options])=><label className="form-field" key={key}><span>{label}</span>{options?<select name={key} defaultValue={record?.[key]??options[0]}>{options.map(o=><option key={o}>{o}</option>)}</select>:<input name={key} type={type} defaultValue={record?.[key]??''} required={key.endsWith('_id')} step={type==='number'?'any':undefined}/>}</label>)}</div>
+        <div className="form-grid">{fields.map(([key,label,type,options])=><label className="form-field" key={key}><span>{label}</span>{options?<select name={key} defaultValue={record?.[key]??options[0]}>{options.map(o=><option key={o}>{o}</option>)}</select>:<input name={key} type={type} defaultValue={record?.[key]??''} required={key.endsWith('_id')||['name','dept_name','faculty_name','course_Name','subject_name','class_name','assignment_name','hostel_name','email'].includes(key)} step={type==='number'?'any':undefined}/>}</label>)}</div>
         <footer className="modal-actions"><button type="button" className="btn btn-light" onClick={onClose}>Cancel</button><button className="btn btn-primary" type="submit">{record?'Save changes':'Add record'}</button></footer>
       </form>
     </section>

@@ -10,12 +10,17 @@ function initialData() {
 }
 
 export function loadStore() {
+  if (import.meta.env.VITE_ENABLE_SEED_DATA === 'false') return initialDataEmpty()
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     return saved ? JSON.parse(saved) : initialData()
   } catch {
     return initialData()
   }
+}
+
+function initialDataEmpty() {
+  return Object.fromEntries(Object.keys(modules).filter(name => name !== 'Dashboard').map(name => [name, []]))
 }
 
 export function saveStore(data) {

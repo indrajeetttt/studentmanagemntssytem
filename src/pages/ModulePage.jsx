@@ -9,7 +9,7 @@ export default function ModulePage({name,config,rows,onAdd,onUpdate,onDelete}) {
   const visible=useMemo(()=>rows.filter(row=>Object.values(row).join(' ').toLowerCase().includes(query.toLowerCase())),[rows,query])
   const pages=Math.max(1,Math.ceil(visible.length/pageSize)),pageRows=visible.slice((page-1)*pageSize,page*pageSize)
   const idKey=config.fields[0][0]
-  function save(record){if(modal.record)onUpdate(modal.record[idKey],record);else onAdd(record);setModal(null)}
+  async function save(record){const saved=modal.record?await onUpdate(modal.record[idKey],record):await onAdd(record);if(saved!==false)setModal(null)}
   return <div className="module-page">
     <div className="module-title-row"><div><span className="kicker">MANAGEMENT / {name.toUpperCase()}</span><h1>{name}</h1><p>View and manage {name.toLowerCase()} information in your campus system.</p></div><button className="btn btn-primary" onClick={()=>setModal({})}><Plus size={16}/> Add {name.slice(0,-1)||'record'}</button></div>
     <section className="panel records-panel"><div className="records-toolbar"><div className="search-field"><Search size={17}/><input value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} placeholder={`Search ${name.toLowerCase()}...`}/>{query&&<button onClick={()=>setQuery('')}>Clear</button>}</div><div className="toolbar-meta"><span><Database size={14}/> Mock database</span><button className="btn btn-light btn-sm" onClick={()=>{setQuery('');setPage(1)}}><RefreshCw size={14}/> Reset search</button></div></div>
