@@ -1,69 +1,37 @@
-# SMS API Endpoint Contract (Documentation Only)
+# CampusFlow API contract
 
-**Current project phase:** frontend only. These routes are a proposed contract for future backend integration. No API server is included or started.
+This is the contract expected by the React frontend. The repository contains no API server; configure `VITE_API_BASE_URL` to a separately deployed service implementing these routes. The default base URL is `http://localhost:5000/api`.
 
-Base URL (future): `http://localhost:5000/api`
-
-| Database table | Collection endpoint | Item endpoint | Planned operations |
+| Collection | Collection route | Item route | Operations |
 |---|---|---|---|
-| DEPARTMENT | `/departments` | `/departments/:dept_id` | GET, POST, PUT, DELETE |
-| student | `/students` | `/students/:student_id` | GET, POST, PUT, DELETE |
-| faculty | `/faculty` | `/faculty/:faculty_id` | GET, POST, PUT, DELETE |
-| COURSE | `/courses` | `/courses/:course_id` | GET, POST, PUT, DELETE |
-| subjects | `/subjects` | `/subjects/:subject_id` | GET, POST, PUT, DELETE |
-| CLASSROOM | `/classrooms` | `/classrooms/:class_id` | GET, POST, PUT, DELETE |
-| enrollment | `/enrollments` | `/enrollments/:enrollment_id` | GET, POST, PUT, DELETE |
-| fees | `/fees` | `/fees/:fees_id` | GET, POST, PUT, DELETE |
-| Examination | `/examinations` | `/examinations/:exam_id` | GET, POST, PUT, DELETE |
-| Result | `/results` | `/results/:result_id` | GET, POST, PUT, DELETE |
+| Departments | `/departments` | `/departments/:dept_id` | GET, POST, PUT, DELETE |
+| Students | `/students` | `/students/:student_id` | GET, POST, PUT, DELETE |
+| Faculty | `/faculty` | `/faculty/:faculty_id` | GET, POST, PUT, DELETE |
+| Courses | `/courses` | `/courses/:course_id` | GET, POST, PUT, DELETE |
+| Subjects | `/subjects` | `/subjects/:subject_id` | GET, POST, PUT, DELETE |
+| Classrooms | `/classrooms` | `/classrooms/:class_id` | GET, POST, PUT, DELETE |
+| Enrollments | `/enrollments` | `/enrollments/:enrollment_id` | GET, POST, PUT, DELETE |
+| Fees | `/fees` | `/fees/:fees_id` | GET, POST, PUT, DELETE |
+| Examinations | `/examinations` | `/examinations/:exam_id` | GET, POST, PUT, DELETE |
+| Results | `/results` | `/results/:result_id` | GET, POST, PUT, DELETE |
 | Library | `/library` | `/library/:issue_id` | GET, POST, PUT, DELETE |
 | Attendance | `/attendance` | `/attendance/:attendance_id` | GET, POST, PUT, DELETE |
-| Assignment | `/assignments` | `/assignments/:assignment_id` | GET, POST, PUT, DELETE |
+| Assignments | `/assignments` | `/assignments/:assignment_id` | GET, POST, PUT, DELETE |
 | Hostel | `/hostels` | `/hostels/:hostel_id` | GET, POST, PUT, DELETE |
 
-## Example future request
+Collection GET requests must return an array, optionally wrapped in `{ "data": [...] }`. Successful writes may return the created/updated record wrapped in `{ "data": {...} }`; a successful empty response is also supported, in which case the frontend reloads the collection. DELETE may return HTTP 204. Return JSON with a `message` or `error` and a non-2xx status when a request fails.
 
-`POST /api/students`
-
-```json
-{
-  "student_id": 1004,
-  "name": "Sample Student",
-  "email": "sample@campus.edu",
-  "phone": "9876543213",
-  "dob": "2005-03-15",
-  "dept_id": 1,
-  "age": 21,
-  "gender": "Other"
-}
-```
-
-## Standard response shape
-
-```json
-{
-  "success": true,
-  "message": "Student created successfully",
-  "data": {
-    "student_id": 1004,
-    "name": "Sample Student"
-  }
-}
-```
-
-## Frontend field mapping
-
-The form fields in `src/data/modules.js` are based on the supplied SQL column names. Foreign-key fields currently accept IDs as text/number inputs in the mock UI. In a later integration phase, they can be replaced with dropdowns populated from related records.
-
-## Authentication contract
-
-Backend mode calls these endpoints only; it never checks or creates demo accounts:
+## Authentication
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `POST` | `/auth/register` | Create an account with `{ "name", "email", "password" }` |
-| `POST` | `/auth/login` | Verify `{ "email", "password" }`, issue a session cookie, and return the user |
-| `GET` | `/auth/me` | Restore the current session and return the user |
-| `POST` | `/auth/logout` | Invalidate the session and clear its cookie |
+| POST | `/auth/register` | Create an account with `{ "name", "email", "password" }` |
+| POST | `/auth/login` | Verify `{ "email", "password" }` and issue a session cookie |
+| GET | `/auth/me` | Restore the current authenticated user |
+| POST | `/auth/logout` | Invalidate the session and clear its cookie |
 
-Successful user responses should use `{ "data": { "user": { "name", "email" } } }`. Use an HttpOnly, Secure cookie in production; configure CORS to allow the exact frontend origin and credentials. Never return a password or password hash. Demo-mode accounts are held separately in this browser and are not a substitute for server authentication.
+Successful authentication responses should return `{ "data": { "user": { "name", "email" } } }`. The frontend sends credentialed requests and expects an HttpOnly secure session cookie; configure CORS for the exact frontend origin with credentials enabled. Never return passwords or password hashes. Enforce authorization on every protected collection route.
+
+## Record fields
+
+The client form fields in `src/data/modules.js` follow the supplied SQL column names. The backend should validate field types and relationships against its schema. Foreign-key identifiers are currently entered as IDs in the UI.

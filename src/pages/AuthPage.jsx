@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, Layers3, LoaderCircle, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { authService } from '../api/authService'
+import { USE_BACKEND_API } from '../api/config.js'
+import AuroraBackdrop from '../components/AuroraBackdrop'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export default function AuthPage({ mode, onNavigate, onAuthenticated, onRegistered, demoMode, sessionError, initialEmail = '' }) {
+export default function AuthPage({ mode, onNavigate, onAuthenticated, onRegistered, sessionError, initialEmail = '' }) {
   const isRegister = mode === 'register'
   const [values, setValues] = useState({ name: '', email: initialEmail, password: '', confirmPassword: '' })
   const [showPassword, setShowPassword] = useState(false)
@@ -38,7 +40,7 @@ export default function AuthPage({ mode, onNavigate, onAuthenticated, onRegister
       if (isRegister) {
         const user = await authService.register({ name: values.name, email: values.email, password: values.password })
         setMessageType('success')
-        setMessage(demoMode ? `Demo account created for ${user.email}. Sign in with the password you just chose.` : `Account created for ${user.email}. Continue to sign in.`)
+        setMessage(`Account created for ${user.email}. Continue to sign in.`)
         setValues({ name: '', email: user.email, password: '', confirmPassword: '' })
         onRegistered?.(user)
       } else {
@@ -60,9 +62,10 @@ export default function AuthPage({ mode, onNavigate, onAuthenticated, onRegister
   </label>
 
   return <main className="auth-page">
+    <AuroraBackdrop/>
     <header className="auth-header"><a className="public-brand" href="#home" onClick={event => { event.preventDefault(); onNavigate('home') }}><span className="brand-mark"><Layers3 size={19}/></span><span>Campus<span>Flow</span></span></a><button className="auth-home-link" onClick={() => onNavigate('home')}><ArrowLeft size={15}/> Back to Home</button></header>
     <section className="auth-layout">
-      <div className="auth-aside"><span className="auth-aside-mark"><Layers3 size={24}/></span><div className="section-overline">CAMPUSFLOW WORKSPACE</div><h1>One clear view<br/>of campus life.</h1><p>Keep student records, academic operations and campus services organized in a connected workspace.</p><div className="auth-aside-note"><LockKeyhole size={15}/><span>{demoMode?'Demo accounts are local to this browser and are not secure.':'Authentication uses the configured backend and its session cookie.'}</span></div></div>
+      <div className="auth-aside"><span className="auth-aside-mark"><Layers3 size={24}/></span><div className="section-overline">CAMPUSFLOW WORKSPACE</div><h1>One clear view<br/>of campus life.</h1><p>Keep student records, academic operations and campus services organized in a connected workspace.</p><div className="auth-aside-note"><LockKeyhole size={15}/><span>{USE_BACKEND_API ? 'Sign-in and account creation use the configured authentication server.' : 'Local accounts are for college demonstrations and are not secure production authentication.'}</span></div></div>
       <section className="auth-card" aria-labelledby="auth-title"><div className="auth-card-icon">{isRegister ? <UserRound size={19}/> : <LockKeyhole size={19}/>}</div><span className="section-overline">{isRegister ? 'CREATE YOUR WORKSPACE ACCESS' : 'WELCOME BACK'}</span><h2 id="auth-title">{isRegister ? 'Create an account' : 'Sign in to CampusFlow'}</h2><p className="auth-intro">{isRegister ? 'Enter your details to get started.' : 'Use your campus account to continue.'}</p>
         {sessionError&&<div className="auth-notice auth-notice-error" role="alert">Could not restore your session: {sessionError}</div>}
         <form className="auth-form" onSubmit={submit} noValidate>
@@ -70,12 +73,12 @@ export default function AuthPage({ mode, onNavigate, onAuthenticated, onRegister
           {field('email', 'Email address', 'email', 'you@college.edu', Mail, false, null)}
           {field('password', 'Password', 'password', isRegister ? 'At least 8 characters' : 'Enter your password', LockKeyhole, showPassword, () => setShowPassword(value => !value))}
           {isRegister && field('confirmPassword', 'Confirm password', 'password', 'Re-enter your password', LockKeyhole, showConfirm, () => setShowConfirm(value => !value))}
-          {!isRegister && <button className="auth-forgot" type="button" onClick={() => {setMessageType('info');setMessage('Password reset is not configured for this project. Contact your backend administrator if using a connected service.')}}>Forgot password?</button>}
+          {!isRegister && <button className="auth-forgot" type="button" onClick={() => {setMessageType('info');setMessage('Password reset is not configured here. Contact your campus administrator if you use a connected account.')}}>Forgot password?</button>}
           <button className="auth-submit" type="submit" disabled={submitting}>{submitting&&<LoaderCircle className="auth-spinner" size={15} />}{submitting?(isRegister?'Creating account...':'Signing in...'):(isRegister ? 'Create account' : 'Sign in')}</button>
           {message&&<div className={`auth-notice auth-notice-${messageType}`} role={messageType==='error'?'alert':'status'}>{message}</div>}
         </form>
         <p className="auth-switch">{isRegister ? 'Already have an account?' : "Don't have an account?"} <button onClick={() => onNavigate(isRegister ? 'login' : 'register')}>{isRegister ? 'Sign in' : 'Register'}</button></p>
-        <div className="auth-demo-note">{demoMode?'Demo account details are stored only in this browser. Do not reuse an important password.':'The backend must set an HttpOnly session cookie; browser storage is not used for credentials.'}</div>
+        <div className="auth-security-note">{USE_BACKEND_API ? 'Passwords are sent only to the configured authentication service. The server must use secure session cookies.' : 'Passwords are stored as salted hashes in this browser. Local authentication is not secure for production use.'}</div>
       </section>
     </section>
     <footer className="auth-footer">(c) 2026 CampusFlow - Student Management System</footer>

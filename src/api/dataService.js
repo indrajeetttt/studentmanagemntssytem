@@ -1,26 +1,59 @@
-import { API_CONFIG } from './config'
-import { request } from './apiClient'
-import { loadStore, saveStore } from './mockStore'
-import { modules } from '../data/modules'
+import { API_ENDPOINTS, USE_BACKEND_API } from './config.js'
+import { ApiError, request } from './apiClient.js'
+import { modules } from '../data/modules.js'
+import { localStore } from './localStore.js'
 
-const pathFor = name => modules[name]?.endpoint
+const collectionPath = name => {
+  const path = API_ENDPOINTS[name]
+  if (!path || name === 'Dashboard') throw new ApiError(`No backend endpoint is configured for ${name}.`, 404)
+  return path
+}
+
 export const dataService = {
+  async list(name) {
+    if (!USE_BACKEND_API) {
+      const stored = await localStore.getAll('records')
+      return stored.filter(entry => entry.module === name).map(entry => entry.value)
+    }
+    const result = await request(collectionPath(name))
+    if (!Array.isArray(result)) throw new ApiError(`The server returned an invalid ${name.toLowerCase()} collection.`, 502)
+    return result
+  },
+
   async loadAll() {
-    if (API_CONFIG.useSeedData) return loadStore()
     const names = Object.keys(modules).filter(name => name !== 'Dashboard')
-    const entries = await Promise.all(names.map(async name => [name, await request(pathFor(name))]))
-    return Object.fromEntries(entries.map(([name, rows]) => [name, Array.isArray(rows) ? rows : []]))
+    if (!USE_BACKEND_API) {
+      const stored = await localStore.getAll('records')
+      return Object.fromEntries(names.map(name => [name, stored.filter(entry => entry.module === name).map(entry => entry.value)]))
+    }
+    const entries = await Promise.all(names.map(async name => [name, await this.list(name)]))
+    return Object.fromEntries(entries)
   },
-  async create(name, record) {
-    if (API_CONFIG.useSeedData) { const data = loadStore(); const next = { ...data, [name]: [...(data[name] || []), record] }; saveStore(next); return next }
-    return request(pathFor(name), { method: 'POST', body: record })
+
+  create(name, record) {
+    if (!USE_BACKEND_API) {
+      const idKey = modules[name]?.fields?.[0]?.[0]
+      if (!idKey || record[idKey] === undefined || record[idKey] === '') return Promise.reject(new ApiError(`Enter a valid ${idKey || 'record'} to save this record.`))
+      const value = { ...record }
+      return localStore.add('records', { key: `${name}:${value[idKey]}`, module: name, value }).then(() => value).catch(error => {
+        if (error?.name === 'ConstraintError') throw new ApiError(`A ${name.toLowerCase()} record with this ID already exists.`)
+        throw error
+      })
+    }
+    return request(collectionPath(name), { method: 'POST', body: record })
   },
-  async update(name, id, record, idKey) {
-    if (API_CONFIG.useSeedData) { const data = loadStore(); const next = { ...data, [name]: (data[name] || []).map(row => String(row[idKey]) === String(id) ? record : row) }; saveStore(next); return next }
-    return request(`${pathFor(name)}/${encodeURIComponent(id)}`, { method: 'PUT', body: record })
+
+  update(name, id, record) {
+    if (!USE_BACKEND_API) {
+      const idKey = modules[name]?.fields?.[0]?.[0]
+      const value = idKey ? { ...record, [idKey]: id } : { ...record }
+      return localStore.put('records', { key: `${name}:${id}`, module: name, value }).then(() => value)
+    }
+    return request(`${collectionPath(name)}/${encodeURIComponent(id)}`, { method: 'PUT', body: record })
   },
-  async remove(name, id, idKey) {
-    if (API_CONFIG.useSeedData) { const data = loadStore(); const next = { ...data, [name]: (data[name] || []).filter(row => String(row[idKey]) !== String(id)) }; saveStore(next); return next }
-    return request(`${pathFor(name)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+  remove(name, id) {
+    if (!USE_BACKEND_API) return localStore.delete('records', `${name}:${id}`)
+    return request(`${collectionPath(name)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 }

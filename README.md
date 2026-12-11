@@ -1,82 +1,25 @@
-# CampusFlow — Student Management System (React Frontend)
+# CampusFlow Student Management System
 
-A responsive React + Vite frontend for the supplied Student Management System MySQL schema. This project follows the frontend structure and workflow style of the referenced Velora repository.
+CampusFlow is a React 19 and Vite application for student, academic, and campus service management. It supports standalone browser storage for college demonstrations and can use a separately hosted backend when configured.
 
-## Current assignment scope
+## Run locally
 
-- Frontend only.
-- No Flask/Python backend.
-- No live MySQL connection.
-- Browser LocalStorage mock data for demo CRUD.
-- REST API endpoints documented for future integration only.
+Requirements: Node.js 20.19+ and npm.
 
-## Quick start
-
-Requirements: Node.js (LTS) and npm.
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal (normally `http://localhost:5173`).
+The application runs without a backend by default. Create an account from Register to begin. Accounts, sessions, and management records are stored in IndexedDB in the current browser and survive refreshes. On first launch, the app copies data and hashed accounts from the previous browser store without overwriting matching IndexedDB records, then removes the old keys after a successful migration. Passwords are stored as salted PBKDF2 hashes, not plaintext. This local authentication is intended for college demonstrations and is not secure production authentication. Browser data is not shared with other devices and can be lost if site data is cleared.
 
-To create a production frontend build:
-
-```bash
+```sh
+npm test
 npm run build
-npm run preview
 ```
 
-## Included modules
+## Optional backend
 
-Dashboard, Students, Departments, Faculty, Courses, Subjects, Classrooms, Enrollments, Fees, Examinations, Results, Library, Attendance, Assignments and Hostel.
+Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to a real backend API root to use backend authentication and CRUD operations. With this variable set, backend request failures are displayed and never fall back to local records. The backend must implement the routes in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md), persist data, enforce authorization, and use secure session cookies. No API server or database implementation is included here.
 
-## Features
-
-- Responsive admin dashboard and sidebar navigation.
-- Separate page for each database table.
-- Search and pagination.
-- Add, edit and delete records in mock mode.
-- LocalStorage persistence in the browser.
-- API endpoint contract in `docs/API_ENDPOINTS.md`.
-- Mock data shaped around the submitted database columns.
-
-## Project structure
-
-```text
-SMS_React_Vite/
-├── database/
-│   └── schema.sql
-├── docs/
-│   └── API_ENDPOINTS.md
-├── src/
-│   ├── api/
-│   │   ├── config.js
-│   │   └── mockStore.js
-│   ├── components/
-│   │   ├── Modal.jsx
-│   │   └── Sidebar.jsx
-│   ├── data/
-│   │   └── modules.js
-│   ├── pages/
-│   │   ├── Dashboard.jsx
-│   │   └── ModulePage.jsx
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── styles.css
-├── .env.example
-├── index.html
-├── package.json
-└── vite.config.js
-```
-
-## How mock mode works
-
-The browser stores preview records under `campusflow_sms_mock_v1` in LocalStorage. You can add, edit, search, paginate and delete sample records. Use **Reset demo data** in the footer to restore initial sample data.
-
-This is not a real database and does not validate all MySQL constraints. It is only for frontend demonstration.
-
-## Notes before backend integration
-
-Review the SQL schema with your teacher before changing it. Some fields and relationships may need normalization, such as `DEPARTMENT.student_name`, marks stored in `subjects`, `CLASSROOM.student_id`, and `LIBRARY.fine` being text.
+The SQL file in `database/` is schema reference material. Do not use local browser authentication for real users or sensitive student data.
